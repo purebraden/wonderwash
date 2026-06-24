@@ -41,7 +41,7 @@ export default function AdminPricingPage() {
     }
 
     setServices(
-      (data ?? []).map((service) => ({
+      ((data ?? []) as Service[]).map((service) => ({
         ...service,
         minimumInput: centsToDollarsInput(service.minimum_price_cents ?? 0),
         perSqftInput: centsToPerSqftInput(service.price_per_sqft_cents ?? 0),
