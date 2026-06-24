@@ -15,7 +15,14 @@
     },
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "com.wonderwash.app"
+      "bundleIdentifier": "com.wonderwash.app",
+      "buildNumber": "1",
+      "infoPlist": {
+        "NSCameraUsageDescription": "Wonder Wash uses your camera to capture before and after photos for jobs.",
+        "NSPhotoLibraryUsageDescription": "Wonder Wash uses your photo library to attach before and after job photos.",
+        "NSPhotoLibraryAddUsageDescription": "Wonder Wash saves job photos to your library when you choose to.",
+        "NSLocationWhenInUseUsageDescription": "Wonder Wash uses your location to show nearby properties and leads on the map."
+      }
     },
     "android": {
       "adaptiveIcon": {
@@ -26,7 +33,9 @@
       "permissions": [
         "android.permission.CAMERA",
         "android.permission.READ_EXTERNAL_STORAGE",
-        "android.permission.WRITE_EXTERNAL_STORAGE"
+        "android.permission.WRITE_EXTERNAL_STORAGE",
+        "android.permission.ACCESS_COARSE_LOCATION",
+        "android.permission.ACCESS_FINE_LOCATION"
       ]
     },
     "web": {
@@ -43,7 +52,13 @@
           "cameraPermission": "Allow Wonder Wash to use your camera for before/after photos."
         }
       ],
-      "expo-secure-store"
+      "expo-secure-store",
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "Wonder Wash uses your location to show nearby properties and leads on the map."
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true
@@ -54,9 +69,7 @@
       },
       "eas": {
         "projectId": "your-eas-project-id"
-      },
-      "supabaseUrl": "",
-      "supabaseAnonKey": ""
+      }
     }
   }
 }

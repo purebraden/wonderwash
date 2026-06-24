@@ -8,16 +8,21 @@ import {
   Alert,
   StyleSheet,
 } from 'react-native';
-import { useRouter } from 'expo-router';
+import { useLocalSearchParams, useRouter } from 'expo-router';
 import { supabase } from '@/lib/supabase';
 import { sharedStyles, spacing } from '@/lib/theme';
 
 export default function NewClientScreen() {
   const router = useRouter();
+  const params = useLocalSearchParams<{
+    address?: string;
+    latitude?: string;
+    longitude?: string;
+  }>();
   const [name, setName] = useState('');
   const [phone, setPhone] = useState('');
   const [email, setEmail] = useState('');
-  const [address, setAddress] = useState('');
+  const [address, setAddress] = useState(params.address ?? '');
   const [notes, setNotes] = useState('');
   const [loading, setLoading] = useState(false);
 
@@ -27,6 +32,9 @@ export default function NewClientScreen() {
       return;
     }
 
+    const latitude = params.latitude ? Number.parseFloat(params.latitude) : null;
+    const longitude = params.longitude ? Number.parseFloat(params.longitude) : null;
+
     setLoading(true);
     const { data, error } = await supabase
       .from('clients')
@@ -35,6 +43,8 @@ export default function NewClientScreen() {
         phone: phone.trim(),
         email: email.trim(),
         address: address.trim(),
+        latitude,
+        longitude,
         notes: notes.trim() || null,
         status: 'lead',
       })

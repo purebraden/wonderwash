@@ -6,9 +6,11 @@ import type { Service } from '@powerwash/shared';
 import {
   brand,
   STORAGE_BUCKETS,
-  calculateQuoteEstimate,
+  calculateQuoteEstimateBreakdown,
   formatCurrency,
   formatCurrencyDetailed,
+  MULTI_SERVICE_DISCOUNT_CENTS,
+  MULTI_SERVICE_DISCOUNT_MIN_SERVICES,
 } from '@powerwash/shared';
 import { supabase, isSupabaseConfigured } from '@/lib/supabase';
 import styles from './page.module.css';
@@ -41,10 +43,14 @@ export default function QuotePage() {
 
   const sqftNumber = Number.parseInt(squareFeet, 10) || 0;
 
-  const estimatedCents = useMemo(() => {
-    if (selectedServices.length === 0) return 0;
-    return calculateQuoteEstimate(services, selectedServices, sqftNumber);
+  const estimate = useMemo(() => {
+    if (selectedServices.length === 0) {
+      return { subtotalCents: 0, discountCents: 0, totalCents: 0 };
+    }
+    return calculateQuoteEstimateBreakdown(services, selectedServices, sqftNumber);
   }, [services, selectedServices, sqftNumber]);
+
+  const { subtotalCents, discountCents, totalCents: estimatedCents } = estimate;
 
   const estimateBreakdown = useMemo(() => {
     return services
@@ -243,6 +249,10 @@ export default function QuotePage() {
           {services.length === 0 && (
             <p className={styles.hint}>Loading services...</p>
           )}
+          <p className={styles.hint}>
+            Book {MULTI_SERVICE_DISCOUNT_MIN_SERVICES} or more services and save{' '}
+            {formatCurrency(MULTI_SERVICE_DISCOUNT_CENTS)} on your estimate.
+          </p>
         </div>
 
         <div className={styles.field}>
@@ -285,6 +295,18 @@ export default function QuotePage() {
                 </li>
               ))}
             </ul>
+            {discountCents > 0 ? (
+              <>
+                <div className={styles.estimateSubtotal}>
+                  <span>Subtotal</span>
+                  <span>{formatCurrency(subtotalCents)}</span>
+                </div>
+                <div className={styles.estimateDiscount}>
+                  <span>Multi-service savings (2+ services)</span>
+                  <span>−{formatCurrency(discountCents)}</span>
+                </div>
+              </>
+            ) : null}
             <p className={styles.estimateDisclaimer}>
               This is an estimate. Final pricing is confirmed after review.
             </p>

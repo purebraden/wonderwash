@@ -13,6 +13,14 @@ export default function TabLayout() {
       }}
     >
       <Tabs.Screen
+        name="map"
+        options={{
+          title: 'Map',
+          tabBarLabel: 'Map',
+          headerShown: false,
+        }}
+      />
+      <Tabs.Screen
         name="leads"
         options={{
           title: 'Leads',

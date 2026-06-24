@@ -1,5 +1,9 @@
 import type { Service } from './types';
 
+/** $100 off when booking 2 or more services. */
+export const MULTI_SERVICE_DISCOUNT_CENTS = 10000;
+export const MULTI_SERVICE_DISCOUNT_MIN_SERVICES = 2;
+
 /** Estimate for one service: minimum + (sq ft × per-sqft rate). */
 export function calculateServiceEstimate(
   service: Pick<Service, 'minimum_price_cents' | 'price_per_sqft_cents'>,
@@ -11,15 +15,49 @@ export function calculateServiceEstimate(
   return minimum + Math.round(sqft * perSqft);
 }
 
-/** Sum estimates for all selected services. */
+function sumSelectedServices(
+  services: Service[],
+  selectedServiceIds: string[],
+  squareFeet: number,
+): number {
+  return services
+    .filter((service) => selectedServiceIds.includes(service.id))
+    .reduce((total, service) => total + calculateServiceEstimate(service, squareFeet), 0);
+}
+
+export function getMultiServiceDiscountCents(selectedServiceCount: number): number {
+  return selectedServiceCount >= MULTI_SERVICE_DISCOUNT_MIN_SERVICES
+    ? MULTI_SERVICE_DISCOUNT_CENTS
+    : 0;
+}
+
+export interface QuoteEstimateBreakdown {
+  subtotalCents: number;
+  discountCents: number;
+  totalCents: number;
+}
+
+export function calculateQuoteEstimateBreakdown(
+  services: Service[],
+  selectedServiceIds: string[],
+  squareFeet: number,
+): QuoteEstimateBreakdown {
+  const subtotalCents = sumSelectedServices(services, selectedServiceIds, squareFeet);
+  const discountCents = getMultiServiceDiscountCents(selectedServiceIds.length);
+  return {
+    subtotalCents,
+    discountCents,
+    totalCents: Math.max(0, subtotalCents - discountCents),
+  };
+}
+
+/** Sum estimates for all selected services, minus multi-service discount. */
 export function calculateQuoteEstimate(
   services: Service[],
   selectedServiceIds: string[],
   squareFeet: number
 ): number {
-  return services
-    .filter((service) => selectedServiceIds.includes(service.id))
-    .reduce((total, service) => total + calculateServiceEstimate(service, squareFeet), 0);
+  return calculateQuoteEstimateBreakdown(services, selectedServiceIds, squareFeet).totalCents;
 }
 
 export function formatCurrency(cents: number): string {

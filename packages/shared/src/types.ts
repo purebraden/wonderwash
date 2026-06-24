@@ -19,6 +19,8 @@ export interface Quote {
   phone: string;
   email: string;
   address: string;
+  latitude: number | null;
+  longitude: number | null;
   service_ids: string[];
   notes: string | null;
   preferred_timeframe: string | null;
@@ -35,6 +37,8 @@ export interface Client {
   phone: string;
   email: string;
   address: string;
+  latitude: number | null;
+  longitude: number | null;
   notes: string | null;
   status: ClientStatus;
   quote_id: string | null;
@@ -47,6 +51,8 @@ export interface Job {
   scheduled_at: string;
   service_ids: string[];
   address: string;
+  latitude: number | null;
+  longitude: number | null;
   status: JobStatus;
   notes: string | null;
   created_at: string;
@@ -66,6 +72,8 @@ export interface QuoteInsert {
   phone: string;
   email: string;
   address: string;
+  latitude?: number | null;
+  longitude?: number | null;
   service_ids: string[];
   notes?: string | null;
   preferred_timeframe?: string | null;
@@ -83,6 +91,8 @@ export interface ClientInsert {
   phone: string;
   email: string;
   address: string;
+  latitude?: number | null;
+  longitude?: number | null;
   notes?: string | null;
   status?: ClientStatus;
   quote_id?: string | null;
@@ -93,6 +103,8 @@ export interface JobInsert {
   scheduled_at: string;
   service_ids: string[];
   address: string;
+  latitude?: number | null;
+  longitude?: number | null;
   notes?: string | null;
   status?: JobStatus;
 }
@@ -116,3 +128,36 @@ export const CLIENT_STATUS_LABELS: Record<ClientStatus, string> = {
   active: 'Active',
   completed: 'Completed',
 };
+
+export type MapPinType = 'quote' | 'client' | 'job';
+
+export interface MapPin {
+  id: string;
+  type: MapPinType;
+  latitude: number;
+  longitude: number;
+  title: string;
+  subtitle: string;
+  address: string;
+  status: string;
+  notes: string | null;
+  clientId?: string;
+  quoteId?: string;
+  jobId?: string;
+}
+
+export type RouteMode = 'jobs' | 'leads';
+
+export interface RouteStop {
+  id: string;
+  title: string;
+  subtitle: string;
+  address: string;
+  latitude: number;
+  longitude: number;
+  type: 'job' | 'lead';
+  jobId?: string;
+  clientId?: string;
+  quoteId?: string;
+  scheduledAt?: string;
+}

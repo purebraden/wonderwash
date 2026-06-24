@@ -20,7 +20,7 @@ function RootNavigator() {
     if (!session && !inAuthGroup) {
       router.replace('/login');
     } else if (session && inAuthGroup) {
-      router.replace('/(tabs)/leads');
+      router.replace('/(tabs)/map');
     }
 
     SplashScreen.hideAsync();
@@ -43,6 +43,8 @@ function RootNavigator() {
       <Stack.Screen name="client/new" options={{ title: 'New Client' }} />
       <Stack.Screen name="job/[id]" options={{ title: 'Job Details' }} />
       <Stack.Screen name="job/schedule" options={{ title: 'Schedule Job' }} />
+      <Stack.Screen name="map/add-property" options={{ title: 'Add Lead on Map' }} />
+      <Stack.Screen name="map/route" options={{ title: 'Route Planner' }} />
     </Stack>
   );
 }

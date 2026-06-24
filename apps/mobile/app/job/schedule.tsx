@@ -75,6 +75,8 @@ export default function ScheduleJobScreen() {
         scheduled_at: scheduledAt,
         service_ids: selectedServices,
         address: address.trim() || client.address,
+        latitude: client.latitude,
+        longitude: client.longitude,
         notes: notes.trim() || null,
         status: 'scheduled',
       })

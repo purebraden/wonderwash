@@ -7,6 +7,10 @@
   ],
   "scripts": {
     "mobile": "npm run start --workspace=@powerwash/mobile",
+    "mobile:tunnel": "npm run start:tunnel --workspace=@powerwash/mobile",
+    "mobile:lan": "npm run start:lan --workspace=@powerwash/mobile",
+    "mobile:ios": "npm run ios --workspace=@powerwash/mobile",
+    "mobile:android": "npm run android --workspace=@powerwash/mobile",
     "web": "npm run dev --workspace=@powerwash/web",
     "typecheck": "npm run typecheck --workspaces --if-present"
   },

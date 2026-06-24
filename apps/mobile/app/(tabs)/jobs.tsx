@@ -7,10 +7,11 @@ import {
   RefreshControl,
   StyleSheet,
 } from 'react-native';
-import { useFocusEffect, useRouter } from 'expo-router';
+import { useFocusEffect, useRouter, type Href } from 'expo-router';
 import type { Job, Client } from '@powerwash/shared';
 import { supabase } from '@/lib/supabase';
 import { StatusBadge, EmptyState, LoadingState } from '@/components/ui';
+import { isToday } from '@/lib/mapCoordinates';
 import { colors, sharedStyles, spacing } from '@/lib/theme';
 import { formatDateTime } from '@/lib/utils';
 
@@ -40,6 +41,12 @@ export default function JobsScreen() {
     }, [loadData])
   );
 
+  const todaysCount = jobs.filter(
+    (job) =>
+      isToday(job.scheduled_at) &&
+      (job.status === 'scheduled' || job.status === 'in_progress'),
+  ).length;
+
   if (loading) {
     return <LoadingState />;
   }
@@ -50,6 +57,19 @@ export default function JobsScreen() {
       data={jobs}
       keyExtractor={(item) => item.id}
       contentContainerStyle={styles.list}
+      ListHeaderComponent={
+        <Pressable
+          style={styles.routeBanner}
+          onPress={() => router.push('/map/route?mode=jobs' as Href)}
+        >
+          <Text style={styles.routeBannerTitle}>Route My Jobs</Text>
+          <Text style={styles.routeBannerSub}>
+            {todaysCount > 0
+              ? `${todaysCount} stop${todaysCount === 1 ? '' : 's'} scheduled today`
+              : 'Open the map route planner'}
+          </Text>
+        </Pressable>
+      }
       refreshControl={
         <RefreshControl
           refreshing={refreshing}
@@ -85,6 +105,22 @@ const styles = StyleSheet.create({
   list: {
     padding: spacing.md,
     flexGrow: 1,
+  },
+  routeBanner: {
+    backgroundColor: colors.primary,
+    borderRadius: 12,
+    padding: spacing.md,
+    marginBottom: spacing.md,
+  },
+  routeBannerTitle: {
+    color: '#fff',
+    fontSize: 17,
+    fontWeight: '700',
+  },
+  routeBannerSub: {
+    color: 'rgba(255,255,255,0.9)',
+    fontSize: 13,
+    marginTop: 4,
   },
   cardHeader: {
     flexDirection: 'row',
