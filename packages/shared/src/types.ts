@@ -8,6 +8,8 @@ export interface Service {
   name: string;
   description: string | null;
   base_price_cents: number | null;
+  minimum_price_cents: number;
+  price_per_sqft_cents: number;
   created_at: string;
 }
 
@@ -20,6 +22,8 @@ export interface Quote {
   service_ids: string[];
   notes: string | null;
   preferred_timeframe: string | null;
+  square_feet: number | null;
+  estimated_price_cents: number | null;
   status: QuoteStatus;
   client_id: string | null;
   created_at: string;
@@ -65,6 +69,13 @@ export interface QuoteInsert {
   service_ids: string[];
   notes?: string | null;
   preferred_timeframe?: string | null;
+  square_feet?: number | null;
+  estimated_price_cents?: number | null;
+}
+
+export interface ServicePricingUpdate {
+  minimum_price_cents: number;
+  price_per_sqft_cents: number;
 }
 
 export interface ClientInsert {

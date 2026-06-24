@@ -1,4 +1,5 @@
 import { View, Text, Pressable, StyleSheet, Alert } from 'react-native';
+import { brand } from '@powerwash/shared';
 import { useAuth } from '@/context/AuthContext';
 import { colors, sharedStyles, spacing } from '@/lib/theme';
 
@@ -25,10 +26,11 @@ export default function SettingsScreen() {
 
       <View style={sharedStyles.card}>
         <Text style={sharedStyles.label}>Business</Text>
-        <Text style={sharedStyles.subtitle}>PowerWash Pro</Text>
+        <Text style={sharedStyles.subtitle}>{brand.fullName}</Text>
         <Text style={[sharedStyles.body, styles.hint]}>
-          Manage leads, schedule jobs, and capture before/after photos.
+          {brand.tagline}
         </Text>
+        <Text style={[sharedStyles.body, styles.hint]}>{brand.phone}</Text>
       </View>
 
       <Pressable style={[sharedStyles.buttonSecondary, styles.signOut]} onPress={handleSignOut}>

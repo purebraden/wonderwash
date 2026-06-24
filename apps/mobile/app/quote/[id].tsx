@@ -9,7 +9,7 @@ import {
 } from 'react-native';
 import { useLocalSearchParams, useRouter, useFocusEffect } from 'expo-router';
 import type { Quote, Service } from '@powerwash/shared';
-import { QUOTE_STATUS_LABELS } from '@powerwash/shared';
+import { QUOTE_STATUS_LABELS, formatCurrency } from '@powerwash/shared';
 import { supabase } from '@/lib/supabase';
 import { StatusBadge, LoadingState } from '@/components/ui';
 import { colors, sharedStyles, spacing } from '@/lib/theme';
@@ -117,6 +117,15 @@ export default function QuoteDetailScreen() {
         <DetailRow label="Email" value={quote.email} />
         <DetailRow label="Address" value={quote.address} />
         <DetailRow label="Services" value={serviceNames || 'None selected'} />
+        {quote.square_feet != null && quote.square_feet > 0 && (
+          <DetailRow label="Square Footage" value={`${quote.square_feet.toLocaleString()} sq ft`} />
+        )}
+        {quote.estimated_price_cents != null && quote.estimated_price_cents > 0 && (
+          <DetailRow
+            label="Estimated Price"
+            value={formatCurrency(quote.estimated_price_cents)}
+          />
+        )}
         <DetailRow label="Submitted" value={formatDate(quote.created_at)} />
         {quote.preferred_timeframe && (
           <DetailRow label="Preferred Time" value={quote.preferred_timeframe} />

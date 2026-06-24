@@ -9,6 +9,7 @@ import {
 } from 'react-native';
 import { useFocusEffect, useRouter } from 'expo-router';
 import type { Quote, Client } from '@powerwash/shared';
+import { formatCurrency } from '@powerwash/shared';
 import { supabase } from '@/lib/supabase';
 import { StatusBadge, EmptyState, LoadingState } from '@/components/ui';
 import { colors, sharedStyles, spacing } from '@/lib/theme';
@@ -96,6 +97,9 @@ export default function LeadsScreen() {
               <Text style={sharedStyles.body}>{item.address}</Text>
               <Text style={styles.meta}>
                 {formatPhone(item.phone)} · {formatDate(item.created_at)}
+                {item.estimated_price_cents != null && item.estimated_price_cents > 0
+                  ? ` · Est. ${formatCurrency(item.estimated_price_cents)}`
+                  : ''}
               </Text>
             </Pressable>
           )}

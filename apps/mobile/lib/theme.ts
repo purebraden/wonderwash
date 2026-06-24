@@ -1,19 +1,22 @@
 import { StyleSheet } from 'react-native';
+import { brand } from '@powerwash/shared';
 
 export const colors = {
-  primary: '#0ea5e9',
-  primaryDark: '#0284c7',
-  background: '#f8fafc',
-  surface: '#ffffff',
-  text: '#0f172a',
-  textMuted: '#64748b',
-  border: '#e2e8f0',
-  success: '#22c55e',
-  warning: '#f59e0b',
-  danger: '#ef4444',
-  pending: '#f59e0b',
-  contacted: '#3b82f6',
-  converted: '#22c55e',
+  primary: brand.colors.primary,
+  primaryDark: brand.colors.primaryDark,
+  primaryLight: brand.colors.primaryLight,
+  accent: brand.colors.accent,
+  background: brand.colors.background,
+  surface: brand.colors.surface,
+  text: brand.colors.text,
+  textMuted: brand.colors.textMuted,
+  border: brand.colors.border,
+  success: brand.colors.success,
+  warning: brand.colors.warning,
+  danger: brand.colors.danger,
+  pending: brand.colors.warning,
+  contacted: brand.colors.primary,
+  converted: brand.colors.success,
   declined: '#94a3b8',
 };
 
@@ -75,7 +78,7 @@ export const sharedStyles = StyleSheet.create({
     marginBottom: spacing.md,
   },
   button: {
-    backgroundColor: colors.primary,
+    backgroundColor: colors.accent,
     borderRadius: 8,
     paddingVertical: 14,
     paddingHorizontal: spacing.lg,

@@ -1,28 +1,28 @@
 {
   "expo": {
-    "name": "PowerWash Pro",
-    "slug": "powerwash-pro",
+    "name": "Wonder Wash",
+    "slug": "wonder-wash",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
-    "scheme": "powerwash",
+    "scheme": "wonderwash",
     "userInterfaceStyle": "light",
     "newArchEnabled": true,
     "splash": {
       "image": "./assets/splash-icon.png",
       "resizeMode": "contain",
-      "backgroundColor": "#0ea5e9"
+      "backgroundColor": "#0092A9"
     },
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "com.powerwash.pro"
+      "bundleIdentifier": "com.wonderwash.app"
     },
     "android": {
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon.png",
-        "backgroundColor": "#0ea5e9"
+        "backgroundColor": "#0092A9"
       },
-      "package": "com.powerwash.pro",
+      "package": "com.wonderwash.app",
       "permissions": [
         "android.permission.CAMERA",
         "android.permission.READ_EXTERNAL_STORAGE",
@@ -39,8 +39,8 @@
       [
         "expo-image-picker",
         {
-          "photosPermission": "Allow PowerWash Pro to access your photos for job documentation.",
-          "cameraPermission": "Allow PowerWash Pro to use your camera for before/after photos."
+          "photosPermission": "Allow Wonder Wash to access your photos for job documentation.",
+          "cameraPermission": "Allow Wonder Wash to use your camera for before/after photos."
         }
       ],
       "expo-secure-store"

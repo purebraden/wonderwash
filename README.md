@@ -1,6 +1,6 @@
-# PowerWash Pro
+# Wonder Wash Exterior Cleaning
 
-Business management system for a power washing company: Android owner app, public web quote form, and Supabase backend.
+Business management system for [Wonder Wash Exterior Cleaning](https://www.wonderwashexteriorcleaning.com/) in Stafford, VA: Android owner app, public web quote form, and Supabase backend.
 
 ## Project Structure
 
@@ -25,6 +25,7 @@ supabase/        SQL migrations for schema, RLS, and storage
    - `supabase/migrations/001_schema.sql`
    - `supabase/migrations/002_rls.sql`
    - `supabase/migrations/003_storage.sql`
+   - `supabase/migrations/004_pricing.sql` (Wonder Wash services + pricing fields)
 3. Go to **Authentication → Users** and create the owner account (email + password).
 4. Copy your **Project URL** and **anon public** key from **Settings → API**.
 
@@ -53,6 +54,8 @@ npm install
 
 # Web quote form (http://localhost:3000)
 npm run web
+
+# Owner pricing (browser): http://localhost:3000/admin/login
 
 # Mobile owner app
 npm run mobile

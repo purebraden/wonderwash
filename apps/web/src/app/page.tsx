@@ -1,8 +1,15 @@
 'use client';
 
-import { useEffect, useState, FormEvent } from 'react';
+import { useEffect, useMemo, useState, FormEvent } from 'react';
+import Image from 'next/image';
 import type { Service } from '@powerwash/shared';
-import { STORAGE_BUCKETS } from '@powerwash/shared';
+import {
+  brand,
+  STORAGE_BUCKETS,
+  calculateQuoteEstimate,
+  formatCurrency,
+  formatCurrencyDetailed,
+} from '@powerwash/shared';
 import { supabase, isSupabaseConfigured } from '@/lib/supabase';
 import styles from './page.module.css';
 
@@ -13,11 +20,13 @@ export default function QuotePage() {
   const [phone, setPhone] = useState('');
   const [email, setEmail] = useState('');
   const [address, setAddress] = useState('');
+  const [squareFeet, setSquareFeet] = useState('');
   const [notes, setNotes] = useState('');
   const [preferredTimeframe, setPreferredTimeframe] = useState('');
   const [photoFile, setPhotoFile] = useState<File | null>(null);
   const [loading, setLoading] = useState(false);
   const [submitted, setSubmitted] = useState(false);
+  const [submittedEstimate, setSubmittedEstimate] = useState<number | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
@@ -26,9 +35,28 @@ export default function QuotePage() {
       .select('*')
       .order('name')
       .then(({ data }) => {
-        if (data) setServices(data);
+        if (data) setServices(data as Service[]);
       });
   }, []);
+
+  const sqftNumber = Number.parseInt(squareFeet, 10) || 0;
+
+  const estimatedCents = useMemo(() => {
+    if (selectedServices.length === 0) return 0;
+    return calculateQuoteEstimate(services, selectedServices, sqftNumber);
+  }, [services, selectedServices, sqftNumber]);
+
+  const estimateBreakdown = useMemo(() => {
+    return services
+      .filter((service) => selectedServices.includes(service.id))
+      .map((service) => ({
+        id: service.id,
+        name: service.name,
+        amount: service.minimum_price_cents + Math.round(sqftNumber * service.price_per_sqft_cents),
+        minimum: service.minimum_price_cents,
+        perSqft: service.price_per_sqft_cents,
+      }));
+  }, [services, selectedServices, sqftNumber]);
 
   const toggleService = (id: string) => {
     setSelectedServices((prev) =>
@@ -84,6 +112,8 @@ export default function QuotePage() {
       service_ids: selectedServices,
       notes: fullNotes,
       preferred_timeframe: preferredTimeframe.trim() || null,
+      square_feet: sqftNumber > 0 ? sqftNumber : null,
+      estimated_price_cents: estimatedCents > 0 ? estimatedCents : null,
       status: 'pending',
     });
 
@@ -94,18 +124,28 @@ export default function QuotePage() {
       return;
     }
 
+    setSubmittedEstimate(estimatedCents);
     setSubmitted(true);
   };
 
   if (submitted) {
     return (
       <main className={styles.page}>
-        <div className={styles.card}>
+        <div className={`${styles.card} ${styles.successCard}`}>
           <div className={styles.successIcon}>✓</div>
           <h1>Quote Request Received!</h1>
           <p>
             Thank you, {name}! We&apos;ll review your request and contact you within
-            24 hours.
+            24 hours at {phone} or {email}.
+          </p>
+          {submittedEstimate != null && submittedEstimate > 0 && (
+            <p className={styles.estimateHighlight}>
+              Your estimated starting price: <strong>{formatCurrency(submittedEstimate)}</strong>
+            </p>
+          )}
+          <p className={styles.contactNote}>
+            Final pricing may vary after an on-site review. Questions? Call {brand.phone} or email{' '}
+            {brand.email}
           </p>
         </div>
       </main>
@@ -114,9 +154,16 @@ export default function QuotePage() {
 
   return (
     <main className={styles.page}>
-      <header className={styles.header}>
-        <h1>PowerWash Pro</h1>
-        <p>Professional power washing services — request your free quote below.</p>
+      <header className={styles.hero}>
+        <Image
+          src="/ww-logo.png"
+          alt={brand.fullName}
+          width={500}
+          height={286}
+          className={styles.logo}
+          priority
+        />
+        <p className={styles.heroText}>{brand.quoteTagline}</p>
       </header>
 
       <form className={styles.card} onSubmit={handleSubmit}>
@@ -199,13 +246,59 @@ export default function QuotePage() {
         </div>
 
         <div className={styles.field}>
-          <label htmlFor="notes">Description / Approximate Size</label>
+          <label htmlFor="squareFeet">Approximate Square Footage</label>
+          <input
+            id="squareFeet"
+            type="number"
+            min="0"
+            step="1"
+            value={squareFeet}
+            onChange={(e) => setSquareFeet(e.target.value)}
+            placeholder="e.g. 500"
+          />
+          <p className={styles.hint}>
+            Enter the total square footage for areas being cleaned. Each service starts at
+            its minimum price plus any per-square-foot rate.
+          </p>
+        </div>
+
+        {selectedServices.length > 0 && (
+          <div className={styles.estimateBox}>
+            <div className={styles.estimateHeader}>
+              <span>Estimated Price</span>
+              <strong>{formatCurrency(estimatedCents)}</strong>
+            </div>
+            <ul className={styles.estimateList}>
+              {estimateBreakdown.map((line) => (
+                <li key={line.id}>
+                  <span>{line.name}</span>
+                  <span>
+                    {formatCurrency(line.amount)}
+                    {line.perSqft > 0 && sqftNumber > 0 && (
+                      <small>
+                        {' '}
+                        ({formatCurrency(line.minimum)} + {sqftNumber} sq ft ×{' '}
+                        {formatCurrencyDetailed(line.perSqft)}/sq ft)
+                      </small>
+                    )}
+                  </span>
+                </li>
+              ))}
+            </ul>
+            <p className={styles.estimateDisclaimer}>
+              This is an estimate. Final pricing is confirmed after review.
+            </p>
+          </div>
+        )}
+
+        <div className={styles.field}>
+          <label htmlFor="notes">Additional Details</label>
           <textarea
             id="notes"
             value={notes}
             onChange={(e) => setNotes(e.target.value)}
             rows={4}
-            placeholder="e.g. Two-car driveway, ~400 sq ft. House siding on two-story home."
+            placeholder="e.g. Two-story home, green algae on north siding, side gate access."
           />
         </div>
 
@@ -235,9 +328,21 @@ export default function QuotePage() {
         {error && <p className={styles.error}>{error}</p>}
 
         <button type="submit" className={styles.submit} disabled={loading}>
-          {loading ? 'Submitting...' : 'Submit Quote Request'}
+          {loading ? 'Submitting...' : 'Request Appointment'}
         </button>
       </form>
+
+      <footer className={styles.footer}>
+        <p>{brand.fullName} · Stafford, VA</p>
+        <p>
+          <a href={`tel:${brand.phone.replace(/\D/g, '')}`}>{brand.phone}</a>
+          {' · '}
+          <a href={`mailto:${brand.email}`}>{brand.email}</a>
+        </p>
+        <p className={styles.ownerLink}>
+          <a href="/admin/login">Owner sign in</a>
+        </p>
+      </footer>
     </main>
   );
 }

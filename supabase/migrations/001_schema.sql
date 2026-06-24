@@ -8,6 +8,8 @@ create table public.services (
   name text not null,
   description text,
   base_price_cents integer,
+  minimum_price_cents integer not null default 25000,
+  price_per_sqft_cents integer not null default 0,
   created_at timestamptz not null default now()
 );
 
@@ -34,6 +36,8 @@ create table public.quotes (
   service_ids uuid[] not null default '{}',
   notes text,
   preferred_timeframe text,
+  square_feet integer,
+  estimated_price_cents integer,
   status text not null default 'pending' check (status in ('pending', 'contacted', 'converted', 'declined')),
   client_id uuid references public.clients(id) on delete set null,
   created_at timestamptz not null default now()
@@ -73,12 +77,12 @@ create index jobs_client_id_idx on public.jobs(client_id);
 create index jobs_scheduled_at_idx on public.jobs(scheduled_at);
 create index job_photos_job_id_idx on public.job_photos(job_id);
 
--- Seed common powerwashing services
-insert into public.services (name, description) values
-  ('Driveway', 'Concrete and asphalt driveway cleaning'),
-  ('House Siding', 'Vinyl, wood, and fiber cement siding wash'),
-  ('Deck / Patio', 'Wood and composite deck cleaning'),
-  ('Fence', 'Wood and vinyl fence washing'),
-  ('Roof', 'Soft wash roof cleaning'),
-  ('Gutters', 'Gutter exterior cleaning and brightening'),
-  ('Commercial', 'Storefronts, parking lots, and commercial buildings');
+-- Seed Wonder Wash services (pricing defaults set in 004_pricing.sql for existing DBs)
+insert into public.services (name, description, minimum_price_cents, price_per_sqft_cents) values
+  ('Pressure Washing', 'Concrete, brick, driveway, sidewalk, and patio revitalization', 25000, 20),
+  ('Soft Wash', 'Gentle roof, siding, deck, fence, and wood cleaning', 25000, 0),
+  ('Window & Screen Cleaning', 'Screens, frames, sills, and spot-free window cleaning', 25000, 0),
+  ('Gutters', 'Debris removal, gutter flushing, and downspout clearing', 25000, 0),
+  ('Sealing, Staining & Painting', 'Seal, stain, and protect exterior wood surfaces', 25000, 0),
+  ('Hood Cleaning', 'Commercial kitchen hood, duct, and exhaust fan degreasing', 25000, 0),
+  ('Commercial Building Cleaning', 'Storefronts, parking lots, and commercial exterior cleaning', 25000, 0);

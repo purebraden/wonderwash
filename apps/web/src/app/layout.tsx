@@ -1,9 +1,11 @@
 import type { Metadata } from 'next';
 import './globals.css';
+import { AuthProvider } from '@/context/AuthContext';
 
 export const metadata: Metadata = {
-  title: 'Request a Quote | PowerWash Pro',
-  description: 'Get a free quote for professional power washing services.',
+  title: 'Request a Quote | Wonder Wash Exterior Cleaning',
+  description:
+    'Get a free quote for professional pressure washing and exterior cleaning in Stafford, VA.',
 };
 
 export default function RootLayout({
@@ -13,7 +15,9 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en">
-      <body>{children}</body>
+      <body>
+        <AuthProvider>{children}</AuthProvider>
+      </body>
     </html>
   );
 }

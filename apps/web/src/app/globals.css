@@ -1,13 +1,16 @@
 :root {
-  --primary: #0ea5e9;
-  --primary-dark: #0284c7;
-  --background: #f8fafc;
+  --primary: #0092A9;
+  --primary-dark: #007d90;
+  --primary-light: #33a8bb;
+  --accent: #BC5F13;
+  --accent-dark: #9a4d0f;
+  --background: #F4F6F8;
   --surface: #ffffff;
-  --text: #0f172a;
-  --text-muted: #64748b;
-  --border: #e2e8f0;
-  --success: #22c55e;
-  --danger: #ef4444;
+  --text: #2D2D2D;
+  --text-muted: #6b7280;
+  --border: #BBE0E8;
+  --success: #00d084;
+  --danger: #cf2e2e;
 }
 
 * {
@@ -17,7 +20,7 @@
 }
 
 body {
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
   background: var(--background);
   color: var(--text);
   line-height: 1.5;
