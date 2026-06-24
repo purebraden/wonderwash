@@ -1,0 +1,107 @@
+export type QuoteStatus = 'pending' | 'contacted' | 'converted' | 'declined';
+export type ClientStatus = 'lead' | 'active' | 'completed';
+export type JobStatus = 'scheduled' | 'in_progress' | 'completed' | 'cancelled';
+export type PhotoType = 'before' | 'after';
+
+export interface Service {
+  id: string;
+  name: string;
+  description: string | null;
+  base_price_cents: number | null;
+  created_at: string;
+}
+
+export interface Quote {
+  id: string;
+  name: string;
+  phone: string;
+  email: string;
+  address: string;
+  service_ids: string[];
+  notes: string | null;
+  preferred_timeframe: string | null;
+  status: QuoteStatus;
+  client_id: string | null;
+  created_at: string;
+}
+
+export interface Client {
+  id: string;
+  name: string;
+  phone: string;
+  email: string;
+  address: string;
+  notes: string | null;
+  status: ClientStatus;
+  quote_id: string | null;
+  created_at: string;
+}
+
+export interface Job {
+  id: string;
+  client_id: string;
+  scheduled_at: string;
+  service_ids: string[];
+  address: string;
+  status: JobStatus;
+  notes: string | null;
+  created_at: string;
+}
+
+export interface JobPhoto {
+  id: string;
+  job_id: string;
+  storage_path: string;
+  type: PhotoType;
+  taken_at: string;
+  created_at: string;
+}
+
+export interface QuoteInsert {
+  name: string;
+  phone: string;
+  email: string;
+  address: string;
+  service_ids: string[];
+  notes?: string | null;
+  preferred_timeframe?: string | null;
+}
+
+export interface ClientInsert {
+  name: string;
+  phone: string;
+  email: string;
+  address: string;
+  notes?: string | null;
+  status?: ClientStatus;
+  quote_id?: string | null;
+}
+
+export interface JobInsert {
+  client_id: string;
+  scheduled_at: string;
+  service_ids: string[];
+  address: string;
+  notes?: string | null;
+  status?: JobStatus;
+}
+
+export const JOB_STATUS_LABELS: Record<JobStatus, string> = {
+  scheduled: 'Scheduled',
+  in_progress: 'In Progress',
+  completed: 'Completed',
+  cancelled: 'Cancelled',
+};
+
+export const QUOTE_STATUS_LABELS: Record<QuoteStatus, string> = {
+  pending: 'Pending',
+  contacted: 'Contacted',
+  converted: 'Converted',
+  declined: 'Declined',
+};
+
+export const CLIENT_STATUS_LABELS: Record<ClientStatus, string> = {
+  lead: 'Lead',
+  active: 'Active',
+  completed: 'Completed',
+};

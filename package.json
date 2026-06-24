@@ -1,0 +1,13 @@
+{
+  "name": "powerwash-app",
+  "private": true,
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "mobile": "npm run start --workspace=@powerwash/mobile",
+    "web": "npm run dev --workspace=@powerwash/web",
+    "typecheck": "npm run typecheck --workspaces --if-present"
+  }
+}
